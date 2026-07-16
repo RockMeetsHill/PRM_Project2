@@ -31,15 +31,15 @@ class JournalTrendApp extends StatelessWidget {
       title: 'Journal Trend Analyzer',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        primaryColor: Colors.deepPurpleAccent,
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        primaryColor: const Color(0xFF6366F1), // Indigo/Sapphire
+        scaffoldBackgroundColor: const Color(0xFF0A0A0E),
         colorScheme: const ColorScheme.dark(
-          primary: Colors.deepPurpleAccent,
-          secondary: Colors.tealAccent,
-          surface: Color(0xFF1E1E1E),
+          primary: Color(0xFF6366F1),
+          secondary: Color(0xFF8B5CF6), // Deep Violet
+          surface: Color(0xFF131120),
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF1A1A1A),
+          backgroundColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
         ),
@@ -50,7 +50,7 @@ class JournalTrendApp extends StatelessWidget {
 }
 
 final _router = GoRouter(
-  initialLocation: '/search',
+  initialLocation: '/dashboard',
   routes: [
     ShellRoute(
       builder: (context, state, child) {

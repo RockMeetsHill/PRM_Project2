@@ -1,385 +1,376 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import '../providers/search_provider.dart';
+import '../providers/library_provider.dart';
 import '../models/trend_data.dart';
+import '../widgets/background_scaffold.dart';
+import '../widgets/glass_card.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<SearchProvider>();
+    final searchProvider = context.watch<SearchProvider>();
+    final libraryProvider = context.watch<LibraryProvider>();
 
-    if (provider.currentTopic.isEmpty) {
-      return Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF0F172A), Color(0xFF1E1E2F)],
-            ),
-          ),
-          child: SafeArea(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.dashboard_outlined, size: 80, color: Colors.indigoAccent.withValues(alpha: 0.5)),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No Search Topic Yet',
-                    style: GoogleFonts.outfit(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Search for a topic to display the dashboard.',
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
+    if (searchProvider.isLoadingTrends || searchProvider.isLoadingPublications) {
+      return const BackgroundScaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFF6366F1)),
+        ),
+      );
+    }
+
+    if (searchProvider.currentTopic.isEmpty) {
+      return _buildLandingPage(context, libraryProvider);
+    }
+
+    return _buildDashboardStats(context, searchProvider);
+  }
+
+  Widget _buildLandingPage(BuildContext context, LibraryProvider libraryProvider) {
+    return BackgroundScaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Welcome to',
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  color: Colors.white70,
+                  letterSpacing: 1.2,
+                ),
               ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (provider.isLoadingTrends || provider.isLoadingPublications) {
-      return Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF0F172A), Color(0xFF1E1E2F)],
-            ),
-          ),
-          child: const Center(
-            child: CircularProgressIndicator(color: Colors.indigoAccent),
-          ),
-        ),
-      );
-    }
-
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF0F172A), Color(0xFF1F2937)],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Row(
+              const SizedBox(height: 4),
+              Text(
+                'Journal Trend\nAnalyzer',
+                style: GoogleFonts.outfit(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  height: 1.1,
+                  letterSpacing: -1,
+                ),
+              ),
+              const SizedBox(height: 32),
+              
+              GlassCard(
+                padding: const EdgeInsets.all(24),
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Research Dashboard',
-                          style: GoogleFonts.outfit(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(
-                              'Topic Focus: ',
-                              style: GoogleFonts.inter(fontSize: 13, color: Colors.white60),
-                            ),
-                            Text(
-                              provider.currentTopic,
-                              style: GoogleFonts.outfit(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.tealAccent,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Icon(Icons.dashboard_rounded, color: Colors.indigoAccent.withValues(alpha: 0.8), size: 28),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                // Summary Stats Cards (Horizontal Row)
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildSummaryCard(
-                        context,
-                        'Total Pubs',
-                        provider.totalPublications.toString(),
-                        Icons.collections_bookmark_rounded,
-                        Colors.indigoAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildSummaryCard(
-                        context,
-                        'Avg Citations',
-                        provider.averageCitations.toString(),
-                        Icons.format_quote_rounded,
-                        Colors.tealAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildSummaryCard(
-                        context,
-                        'Peak Year',
-                        provider.mostActiveYear,
-                        Icons.trending_up_rounded,
-                        Colors.amberAccent,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                // Most Influential Paper Section
-                if (provider.mostInfluentialPaper != null) ...[
-                  Text(
-                    'Most Influential Paper',
-                    style: GoogleFonts.outfit(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          provider.mostInfluentialPaper!.title,
-                          style: GoogleFonts.outfit(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                          'Your Library',
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            color: Colors.white70,
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Text(
-                              'Year: ${provider.mostInfluentialPaper!.publicationYear}',
-                              style: GoogleFonts.inter(fontSize: 12, color: Colors.white60),
-                            ),
-                            const SizedBox(width: 16),
-                            const Icon(Icons.star_rounded, color: Colors.amberAccent, size: 14),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${provider.mostInfluentialPaper!.citedByCount} Citations',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.amberAccent,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '${libraryProvider.savedPublications.length} Saved',
+                          style: GoogleFonts.outfit(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 24),
+                    Icon(
+                      Icons.bookmarks_rounded,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                    )
+                  ],
+                ),
+              ),
+              const SizedBox(height: 40),
+              
+              Text(
+                'Quick Discover',
+                style: GoogleFonts.outfit(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _buildTopicPill(context, 'Artificial Intelligence'),
+                  _buildTopicPill(context, 'Quantum Computing'),
+                  _buildTopicPill(context, 'Neuroscience'),
+                  _buildTopicPill(context, 'Climate Change'),
                 ],
-
-                // Two Lists: Top Authors & Top Journals
-                Text(
-                  'Top Contributors',
-                  style: GoogleFonts.outfit(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+              ),
+              const SizedBox(height: 40),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.go('/search');
+                  },
+                  icon: const Icon(Icons.search),
+                  label: const Text('Start Custom Search'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                _buildSectionList(
-                  context,
-                  items: provider.topAuthors.take(5).toList(),
-                  icon: Icons.person_rounded,
-                  color: Colors.indigoAccent,
-                  descriptor: 'pubs',
-                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildTopicPill(BuildContext context, String topic) {
+    return InkWell(
+      onTap: () {
+        context.read<SearchProvider>().search(topic);
+        context.go('/search');
+      },
+      borderRadius: BorderRadius.circular(30),
+      child: GlassCard(
+        borderRadius: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        opacity: 0.1,
+        blur: 20,
+        child: Text(
+          topic,
+          style: GoogleFonts.inter(
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboardStats(BuildContext context, SearchProvider provider) {
+    return BackgroundScaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Research Dashboard',
+                        style: GoogleFonts.outfit(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text(
+                            'Topic Focus: ',
+                            style: GoogleFonts.inter(fontSize: 13, color: Colors.white60),
+                          ),
+                          Text(
+                            provider.currentTopic,
+                            style: GoogleFonts.outfit(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Icon(Icons.dashboard_rounded, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8), size: 28),
+                ],
+              ),
+              const SizedBox(height: 24),
+              // First row: Total Pubs (full width)
+              _buildSummaryCard(
+                context,
+                'Total Publications',
+                _formatNumber(provider.totalPublications),
+                Icons.collections_bookmark_rounded,
+                Theme.of(context).colorScheme.primary,
+                isWide: true,
+              ),
+              const SizedBox(height: 16),
+              // Second row: Avg Citations & Top Year
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildSummaryCard(
+                      context,
+                      'Avg Citations',
+                      _formatNumber(provider.averageCitations),
+                      Icons.format_quote_rounded,
+                      Theme.of(context).colorScheme.secondary,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildSummaryCard(
+                      context,
+                      'Top Year',
+                      _getTopYear(provider.yearlyTrends),
+                      Icons.calendar_today_rounded,
+                      Colors.orangeAccent,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+
+              // Top Authors Section
+              if (provider.topAuthors.isNotEmpty) ...[
+                Text(
+                  'Top Authors',
+                  style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                const SizedBox(height: 12),
+                ...provider.topAuthors.take(3).map((author) => _buildListTile(context, author.label, '${_formatNumber(author.count)} Pubs', Icons.person)),
                 const SizedBox(height: 24),
+              ],
 
+              // Top Journals Section
+              if (provider.topJournals.isNotEmpty) ...[
                 Text(
-                  'Top Research Venues (Journals)',
-                  style: GoogleFonts.outfit(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                  'Top Journals',
+                  style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
-                const SizedBox(height: 8),
-                _buildSectionList(
-                  context,
-                  items: provider.topJournals.take(5).toList(),
-                  icon: Icons.menu_book_rounded,
-                  color: Colors.tealAccent,
-                  descriptor: 'pubs',
+                const SizedBox(height: 12),
+                ...provider.topJournals.take(3).map((journal) => _buildListTile(context, journal.label, '${_formatNumber(journal.count)} Pubs', Icons.menu_book_rounded)),
+                const SizedBox(height: 24),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(BuildContext context, String title, String value, IconData icon, Color color, {bool isWide = false}) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      child: isWide
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 36),
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(value, style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text(title, style: GoogleFonts.inter(fontSize: 13, color: Colors.white70)),
+                  ],
+                ),
+              ],
+            )
+          : Column(
+              children: [
+                Icon(icon, color: color, size: 28),
+                const SizedBox(height: 12),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  style: GoogleFonts.inter(fontSize: 11, color: Colors.white70),
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 
-  Widget _buildSummaryCard(
-    BuildContext context,
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(icon, color: color.withValues(alpha: 0.8), size: 16),
-              const Icon(Icons.more_horiz_rounded, color: Colors.white24, size: 14),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              color: Colors.white38,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionList(
-    BuildContext context, {
-    required List<TrendData> items,
-    required IconData icon,
-    required Color color,
-    required String descriptor,
-  }) {
-    if (items.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Center(
-          child: Text(
-            'No data available.',
-            style: GoogleFonts.inter(color: Colors.white38, fontSize: 13),
-          ),
-        ),
-      );
+  String _getTopYear(List<TrendData> trends) {
+    if (trends.isEmpty) return DateTime.now().year.toString();
+    var top = trends.first;
+    for (var t in trends) {
+      if (t.count > top.count) top = t;
     }
+    return top.label;
+  }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: items.length,
-        separatorBuilder: (_, _) => Divider(height: 1, color: Colors.white.withValues(alpha: 0.05)),
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return ListTile(
-            dense: true,
-            leading: CircleAvatar(
-              radius: 14,
-              backgroundColor: color.withValues(alpha: 0.1),
-              child: Text(
-                '${index + 1}',
-                style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
+  String _formatNumber(int number) {
+    return NumberFormat.compact().format(number);
+  }
+
+  Widget _buildListTile(BuildContext context, String title, String subtitle, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: GlassCard(
+        padding: const EdgeInsets.all(16),
+        borderRadius: 12,
+        opacity: 0.05,
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(fontSize: 12, color: Colors.white60),
+                  ),
+                ],
               ),
             ),
-            title: Text(
-              item.label,
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.9),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: Text(
-              '${item.count} $descriptor',
-              style: GoogleFonts.outfit(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.white.withValues(alpha: 0.5),
-              ),
-            ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
