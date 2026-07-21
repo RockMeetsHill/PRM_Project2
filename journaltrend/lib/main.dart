@@ -19,7 +19,11 @@ import 'screens/trend_analysis_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/publication_detail_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/edit_profile_screen.dart';
+import 'screens/bug_report_screen.dart';
+import 'screens/admin_campaign_screen.dart';
 
 late final GoRouter _router;
 
@@ -59,17 +63,20 @@ void main() async {
       badge: true,
       sound: true,
     );
+    await messaging.subscribeToTopic('all_users');
   } catch (e) {
     debugPrint("Firebase Messaging permission error: $e");
   }
 
+  final authProvider = AuthProvider();
+
   _router = GoRouter(
     initialLocation: '/dashboard',
+    refreshListenable: authProvider,
     observers: [
       FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
     ],
     redirect: (context, state) {
-      final authProvider = context.read<AuthProvider>();
       final isLoggedIn = authProvider.isAuthenticated;
       final isGoingToLogin = state.uri.path == '/login';
       final isGoingToRegister = state.uri.path == '/register';
@@ -94,8 +101,12 @@ void main() async {
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        path: '/library',
+        builder: (context, state) => const LibraryScreen(),
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) => const EditProfileScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) {
@@ -115,8 +126,16 @@ void main() async {
             builder: (context, state) => const TrendAnalysisScreen(),
           ),
           GoRoute(
-            path: '/library',
-            builder: (context, state) => const LibraryScreen(),
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: '/bug-report',
+            builder: (context, state) => const BugReportScreen(),
+          ),
+          GoRoute(
+            path: '/admin-campaigns',
+            builder: (context, state) => const AdminCampaignScreen(),
           ),
         ],
       ),
@@ -126,7 +145,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider(create: (_) => SearchProvider()),
         ChangeNotifierProvider(create: (_) => LibraryProvider()),
       ],

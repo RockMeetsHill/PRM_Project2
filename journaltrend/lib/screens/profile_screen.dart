@@ -19,10 +19,6 @@ class ProfileScreen extends StatelessWidget {
     return BackgroundScaffold(
       appBar: AppBar(
         title: Text('Profile', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => context.pop(),
-        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -42,10 +38,17 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               
-              // Email
+              // Email / Name
+              if (user?.displayName != null && user!.displayName!.isNotEmpty) ...[
+                Text(
+                  user.displayName!,
+                  style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                const SizedBox(height: 4),
+              ],
               Text(
                 user?.email ?? 'Unknown User',
-                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.normal, color: Colors.white70),
               ),
               const SizedBox(height: 8),
               Text(
@@ -77,6 +80,82 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 48),
+
+              // Edit Profile Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.push('/edit-profile');
+                  },
+                  icon: const Icon(Icons.manage_accounts_rounded, color: Colors.white),
+                  label: Text('Edit Profile', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.teal.withValues(alpha: 0.8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Library Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.push('/library');
+                  },
+                  icon: const Icon(Icons.library_books_rounded, color: Colors.white),
+                  label: Text('My Library', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Bug Report Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.push('/bug-report');
+                  },
+                  icon: const Icon(Icons.bug_report_rounded, color: Colors.white),
+                  label: Text('Report a Bug', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.amber.shade700,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              // Admin Campaign Button (Only for Admins)
+              if (authProvider.role == 'admin') ...[
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      context.push('/admin-campaigns');
+                    },
+                    icon: const Icon(Icons.campaign_rounded, color: Colors.white),
+                    label: Text('Admin: Campaigns', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple.shade400,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 48),
+              ] else ...[
+                const SizedBox(height: 32),
+              ],
 
               // Sign Out Button
               SizedBox(

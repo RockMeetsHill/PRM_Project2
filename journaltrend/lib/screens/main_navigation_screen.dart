@@ -28,7 +28,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         context.go('/trends');
         break;
       case 3:
-        context.go('/library');
+        context.go('/profile');
         break;
     }
   }
@@ -39,7 +39,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if (location.startsWith('/dashboard')) return 0;
     if (location.startsWith('/search')) return 1;
     if (location.startsWith('/trends')) return 2;
-    if (location.startsWith('/library')) return 3;
+    if (location.startsWith('/profile')) return 3;
     return 0;
   }
 
@@ -73,9 +73,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Trends',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: 'Library',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Account',
           ),
         ],
       ),
