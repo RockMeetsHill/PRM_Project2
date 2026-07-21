@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../providers/auth_provider.dart';
 import '../providers/library_provider.dart';
 import '../widgets/background_scaffold.dart';
@@ -129,6 +130,27 @@ class ProfileScreen extends StatelessWidget {
                   label: Text('Report a Bug', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.amber.shade700,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Test Crashlytics Button (For Teacher Lab 2-3 Evaluation)
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Triggering Firebase Crashlytics test crash...')),
+                    );
+                    FirebaseCrashlytics.instance.crash();
+                  },
+                  icon: const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
+                  label: Text('Test Firebase Crashlytics', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.orangeAccent)),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.orangeAccent),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),

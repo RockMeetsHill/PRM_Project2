@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 
 class AuthProvider with ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   User? _user;
   String? _phoneNumber;
   String _role = 'user';
@@ -11,20 +10,27 @@ class AuthProvider with ChangeNotifier {
   String? _error;
 
   AuthProvider() {
-    _user = _auth.currentUser;
-    if (_user != null) {
-      _fetchUserProfile(_user!.uid);
-    }
-
-    _auth.authStateChanges().listen((User? user) {
-      _user = user;
-      if (user != null) {
-        _fetchUserProfile(user.uid);
-      } else {
-        _phoneNumber = null;
+    try {
+      final auth = FirebaseAuth.instance;
+      _user = auth.currentUser;
+      if (_user != null) {
+        _fetchUserProfile(_user!.uid);
       }
-      notifyListeners();
-    });
+
+      auth.authStateChanges().listen((User? user) {
+        _user = user;
+        if (user != null) {
+          _role = 'user'; // Reset to default until profile fetched
+          _fetchUserProfile(user.uid);
+        } else {
+          _phoneNumber = null;
+          _role = 'user';
+        }
+        notifyListeners();
+      });
+    } catch (e) {
+      debugPrint("Firebase Auth not initialized: $e");
+    }
   }
 
   User? get user => _user;
@@ -80,7 +86,7 @@ class AuthProvider with ChangeNotifier {
       });
       _phoneNumber = phone;
       await _user!.reload();
-      _user = _auth.currentUser;
+      _user = FirebaseAuth.instance.currentUser;
       _error = null;
       return true;
     } catch (e) {
@@ -103,7 +109,6 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-
   Future<bool> updateUserPassword(String currentPassword, String newPassword) async {
     if (_user == null) return false;
     _setLoading(true);
@@ -125,7 +130,7 @@ class AuthProvider with ChangeNotifier {
   Future<bool> signIn(String email, String password) async {
     _setLoading(true);
     try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
       _error = null;
       return true;
     } on FirebaseAuthException catch (e) {
@@ -139,7 +144,7 @@ class AuthProvider with ChangeNotifier {
   Future<bool> signUp(String email, String password) async {
     _setLoading(true);
     try {
-      final userCredential = await _auth.createUserWithEmailAndPassword(email: email, password: password);
+      final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: password);
       if (userCredential.user != null) {
         await FirebaseDatabase.instance.ref('users/${userCredential.user!.uid}/profile').set({
           'email': email,
@@ -159,7 +164,12 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    await _auth.signOut();
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
+    _role = 'user';
+    _phoneNumber = null;
+    notifyListeners();
   }
 
   void _setLoading(bool value) {
