@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import '../providers/auth_provider.dart';
+import '../providers/library_provider.dart';
+import '../widgets/background_scaffold.dart';
+import '../widgets/glass_card.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    final libraryProvider = context.watch<LibraryProvider>();
+    final user = authProvider.user;
+
+    return BackgroundScaffold(
+      appBar: AppBar(
+        title: Text('Profile', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          onPressed: () => context.pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            children: [
+              // Avatar
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                ),
+                child: Icon(Icons.person_rounded, size: 50, color: Theme.of(context).colorScheme.primary),
+              ),
+              const SizedBox(height: 24),
+              
+              // Email
+              Text(
+                user?.email ?? 'Unknown User',
+                style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Syncing to Firebase Cloud',
+                style: GoogleFonts.inter(fontSize: 14, color: Colors.tealAccent),
+              ),
+              const SizedBox(height: 48),
+
+              // Stats
+              GlassCard(
+                padding: const EdgeInsets.all(24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildStatItem(
+                      context,
+                      'Saved Pubs',
+                      libraryProvider.savedPublications.length.toString(),
+                      Icons.bookmarks_rounded,
+                    ),
+                    Container(width: 1, height: 40, color: Colors.white24),
+                    _buildStatItem(
+                      context,
+                      'Account Type',
+                      'Free',
+                      Icons.star_rounded,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 48),
+
+              // Sign Out Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    await authProvider.signOut();
+                    if (context.mounted) {
+                      context.go('/login');
+                    }
+                  },
+                  icon: const Icon(Icons.logout_rounded, color: Colors.white),
+                  label: Text('Sign Out', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.redAccent.withValues(alpha: 0.8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatItem(BuildContext context, String label, String value, IconData icon) {
+    return Column(
+      children: [
+        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: GoogleFonts.outfit(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: GoogleFonts.inter(fontSize: 12, color: Colors.white70),
+        ),
+      ],
+    );
+  }
+}

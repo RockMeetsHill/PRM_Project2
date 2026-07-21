@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "724701601622",
+    "project_id": "prm393-project2",
+    "storage_bucket": "prm393-project2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:724701601622:android:5df98467da44303d7000f7",
+        "android_client_info": {
+          "package_name": "com.example.journaltrend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRsmIXrR9_UdvjJqp6kCKxg-wXPpyO-Uk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

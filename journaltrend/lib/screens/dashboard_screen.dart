@@ -41,13 +41,29 @@ class DashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Welcome to',
-                style: GoogleFonts.inter(
-                  fontSize: 16,
-                  color: Colors.white70,
-                  letterSpacing: 1.2,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Welcome to',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      color: Colors.white70,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.person_outline_rounded, color: Colors.white),
+                    ),
+                    onPressed: () => context.push('/profile'),
+                  ),
+                ],
               ),
               const SizedBox(height: 4),
               Text(
@@ -212,7 +228,17 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Icon(Icons.dashboard_rounded, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8), size: 28),
+                  IconButton(
+                    icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.person_outline_rounded, color: Theme.of(context).colorScheme.primary),
+                    ),
+                    onPressed: () => context.push('/profile'),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
