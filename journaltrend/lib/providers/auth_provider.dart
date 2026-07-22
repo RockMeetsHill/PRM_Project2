@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class AuthProvider with ChangeNotifier {
   User? _user;
@@ -91,6 +93,40 @@ class AuthProvider with ChangeNotifier {
       return true;
     } catch (e) {
       _error = e.toString();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<bool> uploadAvatar(Uint8List imageBytes) async {
+    if (_user == null) return false;
+    _setLoading(true);
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('avatars/${_user!.uid}.jpg');
+
+      final uploadTask = await storageRef.putData(
+        imageBytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
+
+      await _user!.updatePhotoURL(downloadUrl);
+      await FirebaseDatabase.instance.ref('users/${_user!.uid}/profile').update({
+        'photoURL': downloadUrl,
+      });
+
+      await _user!.reload();
+      _user = FirebaseAuth.instance.currentUser;
+      _error = null;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = 'Error uploading avatar to Firebase Storage: $e';
+      debugPrint(_error);
       return false;
     } finally {
       _setLoading(false);

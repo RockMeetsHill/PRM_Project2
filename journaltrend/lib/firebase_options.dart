@@ -29,10 +29,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'dummy-api-key',
-    appId: '1:1234567890:web:1234567890',
-    messagingSenderId: '1234567890',
-    projectId: 'dummy-project',
+    apiKey: 'AIzaSyBRsmIXrR9_UdvjJqp6kCKxg-wXPpyO-Uk',
+    appId: '1:724701601622:web:5df98467da44303d7000f7',
+    messagingSenderId: '724701601622',
+    projectId: 'prm393-project2',
+    authDomain: 'prm393-project2.firebaseapp.com',
+    storageBucket: 'prm393-project2.firebasestorage.app',
+    databaseURL: 'https://prm393-project2-default-rtdb.firebaseio.com',
   );
 
   static const FirebaseOptions android = FirebaseOptions(

@@ -26,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Column(
             children: [
-              // Avatar
+              // Avatar (Synced from Firebase Storage)
               Container(
                 width: 100,
                 height: 100,
@@ -34,8 +34,16 @@ class ProfileScreen extends StatelessWidget {
                   color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                   border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                  image: user?.photoURL != null && user!.photoURL!.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(user.photoURL!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                 ),
-                child: Icon(Icons.person_rounded, size: 50, color: Theme.of(context).colorScheme.primary),
+                child: user?.photoURL == null || user!.photoURL!.isEmpty
+                    ? Icon(Icons.person_rounded, size: 50, color: Theme.of(context).colorScheme.primary)
+                    : null,
               ),
               const SizedBox(height: 24),
               

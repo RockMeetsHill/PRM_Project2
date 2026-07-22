@@ -81,19 +81,51 @@ Vì đồ án yêu cầu phải có AI-Assisted Code Review trong báo cáo PDF:
    flutter emulators
    ```
 
-2. **Launch a specific emulator** (e.g., `Small_Phone`):
+2. **Launch a specific emulator** (e.g., `<emulator_name>` or your created AVD):
    ```bash
-   flutter emulators --launch Small_Phone
+   flutter emulators --launch <emulator_name>
    ```
 
-3. **Check connected devices** to ensure the emulator is online and get its device ID (e.g., `emulator-5554`):
+3. **Check connected devices** to ensure the emulator is online:
    ```bash
    flutter devices
    ```
 
-4. **Run the application** on the active emulator:
+4. **Run the application** on the active device:
    ```bash
-   flutter run -d emulator-5554
+   flutter run
    ```
-   *(Or simply run `flutter run` if it is the only active mobile device).*
+   *(Or specify a target device explicitly: `flutter run -d <device_id>` or `flutter run -d windows` / `flutter run -d chrome`).*
+
+---
+
+## Bước 7: Hướng dẫn Chạy Kiểm thử (Testing & QA)
+
+### 🧪 1. Chạy Unit Tests (Flutter Unit Test Suite)
+Chạy bộ kiểm thử 10 kịch bản cho `AuthProvider`, `LibraryProvider`, `SearchProvider` và thuật toán trích dẫn:
+
+```bash
+cd journaltrend
+flutter test --reporter expanded
+```
+
+### 🌐 2. Chạy Playwright E2E Tests (Automated Browser Testing)
+Playwright tự động hóa kiểm thử trải nghiệm người dùng trên nền tảng Web:
+
+1. **Khởi động Server Web (Terminal 1)**:
+   ```bash
+   cd journaltrend
+   flutter run -d chrome --web-port=8080
+   ```
+
+2. **Chạy kịch bản Playwright E2E (Terminal 2)**:
+   ```bash
+   cd journaltrend/e2e_tests
+   npx playwright test
+   ```
+
+3. **Xem báo cáo kết quả kiểm thử giao diện HTML**:
+   ```bash
+   npx playwright show-report
+   ```
 

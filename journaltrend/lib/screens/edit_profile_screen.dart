@@ -1,7 +1,9 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/background_scaffold.dart';
 import '../widgets/glass_card.dart';
@@ -45,6 +47,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: isError ? Colors.redAccent : Colors.green,
       ),
     );
+  }
+
+  Future<void> _uploadAvatar() async {
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (pickedFile == null) return;
+
+      final bytes = await pickedFile.readAsBytes();
+      if (!mounted) return;
+
+      final auth = context.read<AuthProvider>();
+      final success = await auth.uploadAvatar(bytes);
+
+      if (!mounted) return;
+      if (success) {
+        _showSnackBar('Avatar uploaded successfully to Firebase Storage!');
+      } else {
+        _showSnackBar(auth.error ?? 'Failed to upload avatar to Firebase Storage', isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showSnackBar('Error selecting avatar: $e', isError: true);
+    }
   }
 
   Future<void> _updateProfile() async {
@@ -96,6 +122,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildSectionTitle('Profile Picture (Firebase Storage)'),
+                  GlassCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                            image: auth.user?.photoURL != null && auth.user!.photoURL!.isNotEmpty
+                                ? DecorationImage(
+                                    image: NetworkImage(auth.user!.photoURL!),
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
+                          ),
+                          child: auth.user?.photoURL == null || auth.user!.photoURL!.isEmpty
+                              ? Icon(Icons.person_rounded, size: 36, color: Theme.of(context).colorScheme.primary)
+                              : null,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _uploadAvatar,
+                            icon: const Icon(Icons.cloud_upload_rounded, color: Colors.tealAccent),
+                            label: Text(
+                              'Upload Avatar to Storage',
+                              style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.tealAccent),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.tealAccent),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
                   _buildSectionTitle('General Information'),
                   GlassCard(
                     padding: const EdgeInsets.all(20),

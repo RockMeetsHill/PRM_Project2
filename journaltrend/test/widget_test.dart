@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:journaltrend/providers/library_provider.dart';
 import 'package:journaltrend/providers/auth_provider.dart';
 import 'package:journaltrend/providers/search_provider.dart';
@@ -6,6 +8,10 @@ import 'package:journaltrend/models/publication.dart';
 import 'package:journaltrend/models/trend_data.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+  debugPrint = (String? message, {int? wrapWidth}) {};
+
   group('JournalTrend App Unit Test Suite (10 Test Cases)', () {
     
     test('1. AuthProvider initializes with default user role and logged out state', () {
