@@ -23,52 +23,8 @@ import 'screens/edit_profile_screen.dart';
 import 'screens/bug_report_screen.dart';
 import 'screens/admin_campaign_screen.dart';
 
-late final GoRouter _router;
-
-@pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `initializeApp` before using other Firebase services.
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  debugPrint("Handling a background message: ${message.messageId}");
-}
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  } catch (e) {
-    debugPrint("Firebase init error (Did you run flutterfire configure?): $e");
-  }
-
-  // Pass all uncaught "fatal" errors from the framework to Crashlytics
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-
-  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-  PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
-
-  // Set up Firebase Messaging background handler
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  // Request notification permissions
-  try {
-    final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-    await messaging.subscribeToTopic('all_users');
-  } catch (e) {
-    debugPrint("Firebase Messaging permission error: $e");
-  }
-
-  final authProvider = AuthProvider();
-
-  _router = GoRouter(
+GoRouter createRouter(AuthProvider authProvider) {
+  return GoRouter(
     initialLocation: '/dashboard',
     refreshListenable: authProvider,
     observers: [
@@ -139,6 +95,68 @@ void main() async {
       ),
     ],
   );
+}
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  }
+  debugPrint("Handling a background message: ${message.messageId}");
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    }
+  } catch (e) {
+    debugPrint("Firebase init error (Did you run flutterfire configure?): $e");
+  }
+
+  try {
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      try {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      } catch (_) {}
+      originalOnError?.call(details);
+    };
+
+    final originalPlatformOnError = PlatformDispatcher.instance.onError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      try {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      } catch (_) {}
+      return originalPlatformOnError?.call(error, stack) ?? true;
+    };
+  } catch (e) {
+    debugPrint("Crashlytics init notice: $e");
+  }
+
+  // Set up Firebase Messaging background handler
+  try {
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    debugPrint("FCM background handler notice: $e");
+  }
+
+  // Request notification permissions
+  try {
+    final messaging = FirebaseMessaging.instance;
+    await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    await messaging.subscribeToTopic('all_users');
+  } catch (e) {
+    debugPrint("Firebase Messaging permission error: $e");
+  }
+
+  final authProvider = AuthProvider();
+  final router = createRouter(authProvider);
 
   runApp(
     MultiProvider(
@@ -147,13 +165,14 @@ void main() async {
         ChangeNotifierProvider(create: (_) => SearchProvider()),
         ChangeNotifierProvider(create: (_) => LibraryProvider()),
       ],
-      child: const JournalTrendApp(),
+      child: JournalTrendApp(router: router),
     ),
   );
 }
 
 class JournalTrendApp extends StatelessWidget {
-  const JournalTrendApp({super.key});
+  final GoRouter router;
+  const JournalTrendApp({super.key, required this.router});
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +193,7 @@ class JournalTrendApp extends StatelessWidget {
           centerTitle: true,
         ),
       ),
-      routerConfig: _router,
+      routerConfig: router,
     );
   }
 }

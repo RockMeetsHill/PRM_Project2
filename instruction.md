@@ -126,6 +126,37 @@ Playwright tự động hóa kiểm thử trải nghiệm người dùng trên n
 
 3. **Xem báo cáo kết quả kiểm thử giao diện HTML**:
    ```bash
+   cd journaltrend/e2e_tests
    npx playwright show-report
    ```
+
+### 📱 3. Chạy Patrol E2E Tests (Mobile & Native E2E Testing)
+Patrol (LeanCode) tự động hóa kiểm thử giao diện E2E toàn diện 10 test cases trên thiết bị Android/iOS, máy ảo (Emulator) hoặc Windows:
+
+#### Cách 1: Chạy trực tiếp trên Máy ảo Android (Emulator) hoặc Điện thoại thật
+1. **Khởi động Máy ảo / Kết nối điện thoại thật**:
+   - Chạy máy ảo: `flutter emulators --launch Medium_Phone`
+   - Hoặc cắm cáp kết nối điện thoại Android thật (bật USB Debugging).
+2. **Chạy kịch bản Patrol E2E Test**:
+   ```bash
+   cd journaltrend
+   flutter test integration_test/app_test.dart
+   ```
+   *(Hệ thống sẽ tự động cài App và thực thi 10 test cases trực quan trên màn hình điện thoại)*.
+
+#### Cách 2: Build file APK Test bằng Patrol CLI (Phục vụ nộp bài / Chạy tự động)
+1. **Cài đặt Patrol CLI** (chạy 1 lần trên máy):
+   ```bash
+   dart pub global activate patrol_cli
+   ```
+2. **Build file APK chứa kịch bản Test**:
+   ```bash
+   cd journaltrend
+   patrol build android --target integration_test/app_test.dart
+   ```
+3. **Thực thi kịch bản bằng Patrol CLI**:
+   ```bash
+   patrol test --target integration_test/app_test.dart
+   ```
+
 

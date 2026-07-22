@@ -63,6 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     children: [
                       _buildTextField(
+                        key: const Key('emailField'),
                         controller: _emailController,
                         hint: 'Email Address',
                         icon: Icons.email_outlined,
@@ -70,6 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       _buildTextField(
+                        key: const Key('passwordField'),
                         controller: _passwordController,
                         hint: 'Password',
                         icon: Icons.lock_outline,
@@ -110,6 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildTextField({
+    Key? key,
     required TextEditingController controller,
     required String hint,
     required IconData icon,
@@ -117,6 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
     TextInputType? keyboardType,
   }) {
     return Container(
+      key: key,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
