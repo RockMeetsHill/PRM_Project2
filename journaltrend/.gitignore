@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase Functions & E2E Tests
+functions/node_modules/
+node_modules/
+npm-debug.log
+firebase-debug.log
+

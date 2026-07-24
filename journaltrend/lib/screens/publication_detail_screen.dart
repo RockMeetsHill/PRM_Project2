@@ -11,20 +11,20 @@ class PublicationDetailScreen extends StatelessWidget {
 
   const PublicationDetailScreen({super.key, required this.publication});
 
-  Future<void> _launchDOI(BuildContext context) async {
-    if (publication.doi.isNotEmpty) {
+  Future<void> _launchURL(BuildContext context, String targetUrl) async {
+    if (targetUrl.isNotEmpty) {
       try {
-        final url = Uri.parse(publication.doi);
+        final url = Uri.parse(targetUrl);
         final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
         if (!launched && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open the DOI link.')),
+            const SnackBar(content: Text('Could not open the link.')),
           );
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Invalid DOI URL: $e')),
+            SnackBar(content: Text('Invalid URL: $e')),
           );
         }
       }
@@ -109,13 +109,21 @@ class PublicationDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: publication.doi.isNotEmpty
+      floatingActionButton: (publication.pdfUrl != null && publication.pdfUrl!.isNotEmpty)
           ? FloatingActionButton.extended(
-              onPressed: () => _launchDOI(context),
-              icon: const Icon(Icons.open_in_browser),
-              label: const Text('Read Paper'),
+              onPressed: () => _launchURL(context, publication.pdfUrl!),
+              icon: const Icon(Icons.picture_as_pdf),
+              label: const Text('Read PDF'),
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
             )
-          : null,
+          : (publication.doi.isNotEmpty)
+              ? FloatingActionButton.extended(
+                  onPressed: () => _launchURL(context, publication.doi),
+                  icon: const Icon(Icons.open_in_browser),
+                  label: const Text('View Source'),
+                )
+              : null,
       body: ScrollConfiguration(
         behavior: const ScrollBehavior().copyWith(overscroll: false),
         child: SingleChildScrollView(

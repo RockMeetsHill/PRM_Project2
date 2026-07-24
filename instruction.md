@@ -81,19 +81,82 @@ Vì đồ án yêu cầu phải có AI-Assisted Code Review trong báo cáo PDF:
    flutter emulators
    ```
 
-2. **Launch a specific emulator** (e.g., `Small_Phone`):
+2. **Launch a specific emulator** (e.g., `<emulator_name>` or your created AVD):
    ```bash
-   flutter emulators --launch Small_Phone
+   flutter emulators --launch <emulator_name>
    ```
 
-3. **Check connected devices** to ensure the emulator is online and get its device ID (e.g., `emulator-5554`):
+3. **Check connected devices** to ensure the emulator is online:
    ```bash
    flutter devices
    ```
 
-4. **Run the application** on the active emulator:
+4. **Run the application** on the active device:
    ```bash
-   flutter run -d emulator-5554
+   flutter run
    ```
-   *(Or simply run `flutter run` if it is the only active mobile device).*
+   *(Or specify a target device explicitly: `flutter run -d <device_id>` or `flutter run -d windows` / `flutter run -d chrome`).*
+
+---
+
+## Bước 7: Hướng dẫn Chạy Kiểm thử (Testing & QA)
+
+### 🧪 1. Chạy Unit Tests (Flutter Unit Test Suite)
+Chạy bộ kiểm thử 10 kịch bản cho `AuthProvider`, `LibraryProvider`, `SearchProvider` và thuật toán trích dẫn:
+
+```bash
+cd journaltrend
+flutter test --reporter expanded
+```
+
+### 🌐 2. Chạy Playwright E2E Tests (Automated Browser Testing)
+Playwright tự động hóa kiểm thử trải nghiệm người dùng trên nền tảng Web:
+
+1. **Khởi động Server Web (Terminal 1)**:
+   ```bash
+   cd journaltrend
+   flutter run -d chrome --web-port=8080
+   ```
+
+2. **Chạy kịch bản Playwright E2E (Terminal 2)**:
+   ```bash
+   cd journaltrend/e2e_tests
+   npx playwright test
+   ```
+
+3. **Xem báo cáo kết quả kiểm thử giao diện HTML**:
+   ```bash
+   cd journaltrend/e2e_tests
+   npx playwright show-report
+   ```
+
+### 📱 3. Chạy Patrol E2E Tests (Mobile & Native E2E Testing)
+Patrol (LeanCode) tự động hóa kiểm thử giao diện E2E toàn diện 10 test cases trên thiết bị Android/iOS, máy ảo (Emulator) hoặc Windows:
+
+#### Cách 1: Chạy trực tiếp trên Máy ảo Android (Emulator) hoặc Điện thoại thật
+1. **Khởi động Máy ảo / Kết nối điện thoại thật**:
+   - Chạy máy ảo: `flutter emulators --launch Medium_Phone`
+   - Hoặc cắm cáp kết nối điện thoại Android thật (bật USB Debugging).
+2. **Chạy kịch bản Patrol E2E Test**:
+   ```bash
+   cd journaltrend
+   flutter test integration_test/app_test.dart
+   ```
+   *(Hệ thống sẽ tự động cài App và thực thi 10 test cases trực quan trên màn hình điện thoại)*.
+
+#### Cách 2: Build file APK Test bằng Patrol CLI (Phục vụ nộp bài / Chạy tự động)
+1. **Cài đặt Patrol CLI** (chạy 1 lần trên máy):
+   ```bash
+   dart pub global activate patrol_cli
+   ```
+2. **Build file APK chứa kịch bản Test**:
+   ```bash
+   cd journaltrend
+   patrol build android --target integration_test/app_test.dart
+   ```
+3. **Thực thi kịch bản bằng Patrol CLI**:
+   ```bash
+   patrol test --target integration_test/app_test.dart
+   ```
+
 

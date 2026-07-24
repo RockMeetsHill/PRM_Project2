@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import '../providers/search_provider.dart';
+import '../widgets/background_scaffold.dart';
+import '../widgets/glass_card.dart';
 import 'publication_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -33,18 +35,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<SearchProvider>();
 
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return BackgroundScaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Beautiful Header
               Padding(
@@ -76,19 +70,9 @@ class _SearchScreenState extends State<SearchScreen> {
               // Search TextField with modern layout
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
+                child: GlassCard(
+                  borderRadius: 16,
+                  opacity: 0.05,
                   child: TextField(
                     controller: _searchController,
                     style: GoogleFonts.inter(color: Colors.white),
@@ -143,27 +127,19 @@ class _SearchScreenState extends State<SearchScreen> {
                       padding: const EdgeInsets.only(bottom: 24),
                       itemBuilder: (context, index) {
                         final pub = provider.publications[index];
-                        return Container(
+                        return GlassCard(
                           margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.04),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => PublicationDetailScreen(publication: pub),
-                                    ),
-                                  );
-                                },
-                                child: Padding(
+                          borderRadius: 16,
+                          opacity: 0.04,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PublicationDetailScreen(publication: pub),
+                              ),
+                            );
+                          },
+                          child: Padding(
                                   padding: const EdgeInsets.all(16),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,9 +212,6 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ],
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
                         );
                       },
                     );
@@ -248,8 +221,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildBadge({required IconData icon, required String label, required Color color}) {
@@ -349,22 +321,23 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.auto_stories_rounded, size: 80, color: Colors.white24),
+          Icon(Icons.search_rounded, size: 80, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)),
           const SizedBox(height: 16),
           Text(
-            'Explore Academic Universe',
+            'Ready to Explore',
             style: GoogleFonts.outfit(
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            'Type any scientific topic to visualize trends',
+            'Search for topics, authors, or journals\nto discover academic trends.',
+            textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: 14,
-              color: Colors.white38,
+              color: Colors.white60,
             ),
           ),
         ],

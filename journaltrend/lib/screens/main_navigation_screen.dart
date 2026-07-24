@@ -19,16 +19,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
     switch (index) {
       case 0:
-        context.go('/search');
-        break;
-      case 1:
-        context.go('/trends');
-        break;
-      case 2:
         context.go('/dashboard');
         break;
+      case 1:
+        context.go('/search');
+        break;
+      case 2:
+        context.go('/trends');
+        break;
       case 3:
-        context.go('/library');
+        context.go('/profile');
         break;
     }
   }
@@ -36,10 +36,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   // Calculate current index from location
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.path;
-    if (location.startsWith('/search')) return 0;
-    if (location.startsWith('/trends')) return 1;
-    if (location.startsWith('/dashboard')) return 2;
-    if (location.startsWith('/library')) return 3;
+    if (location.startsWith('/dashboard')) return 0;
+    if (location.startsWith('/search')) return 1;
+    if (location.startsWith('/trends')) return 2;
+    if (location.startsWith('/profile')) return 3;
     return 0;
   }
 
@@ -48,14 +48,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _currentIndex = _calculateSelectedIndex(context);
 
     return Scaffold(
+      backgroundColor: Colors.black, // fallback behind BackgroundScaffold
       body: widget.child,
       bottomNavigationBar: NavigationBar(
-        height: 60,
+        height: 65,
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => _onItemTapped(index, context),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        indicatorColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+        backgroundColor: const Color(0xFF0F0F16), // Deep dark background for nav
+        indicatorColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Home',
+          ),
           NavigationDestination(
             icon: Icon(Icons.search_outlined),
             selectedIcon: Icon(Icons.search),
@@ -67,14 +73,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Trends',
           ),
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: 'Library',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Account',
           ),
         ],
       ),

@@ -1,0 +1,9 @@
+# Local project summary
+summary.md
+journaltrend/-Dsonar.organization=rockmeetshill
+journaltrend/.scannerwork/.sonar_lock
+journaltrend/.scannerwork/report-task.txt
+journaltrend/.scannerwork/architecture/js/e2e_tests_playwright_config_js.udg
+journaltrend/.scannerwork/architecture/js/functions_index_js.udg
+journaltrend/.scannerwork/ucfg2/kotlin/all.typedefs
+journaltrend/.scannerwork/ucfg2/kotlin/ucfg_0.ucfgs

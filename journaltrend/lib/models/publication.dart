@@ -7,6 +7,7 @@ class Publication {
   final String doi;
   final List<String> authors;
   final String? abstractText;
+  final String? pdfUrl;
 
   Publication({
     required this.id,
@@ -17,6 +18,7 @@ class Publication {
     required this.doi,
     required this.authors,
     this.abstractText,
+    this.pdfUrl,
   });
 
   factory Publication.fromJson(Map<String, dynamic> json) {
@@ -68,6 +70,11 @@ class Publication {
       }
     }
 
+    String? parsedPdfUrl;
+    if (json['open_access'] != null && json['open_access']['is_oa'] == true) {
+      parsedPdfUrl = json['open_access']['oa_url'];
+    }
+
     return Publication(
       id: json['id'] ?? '',
       title: json['title'] ?? 'Untitled',
@@ -77,6 +84,7 @@ class Publication {
       doi: json['doi'] ?? '',
       authors: parsedAuthors,
       abstractText: parsedAbstract,
+      pdfUrl: parsedPdfUrl,
     );
   }
 
@@ -90,6 +98,7 @@ class Publication {
       'doi': doi,
       'authors': authors,
       'abstractText': abstractText,
+      'pdfUrl': pdfUrl,
     };
   }
 
@@ -103,6 +112,7 @@ class Publication {
       doi: map['doi'] ?? '',
       authors: List<String>.from(map['authors'] ?? []),
       abstractText: map['abstractText'],
+      pdfUrl: map['pdfUrl'],
     );
   }
 }
